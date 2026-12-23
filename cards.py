@@ -7,8 +7,8 @@ SUITS = "shdc"
 class Deck:
     def __init__(self):
         self.cards = []
-        for suit in SUITS:
-            for rank in RANKS:
+        for rank in RANKS:
+            for suit in SUITS:
                 self.cards.append(rank + suit)
 
     def shuffle(self):
