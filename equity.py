@@ -2,26 +2,28 @@ from cards import Deck
 from hand_eval import compare
 
 
-def equity(hand1, hand2=None, trials=10000):
+def equity(hand1, hand2=None, trials=10000, board=None):
+    if board is None:
+        board = []
+    known_cards = hand1 + board
+    if hand2 is not None:
+        known_cards += hand2
+    
     wins = 0
     ties = 0
     for _ in range(trials):
         deck = Deck()
-        # Remove the cards in hand1 from the deck and also hand2 if provided
-        for card in hand1:
+        # Remove known cards from the deck
+        for card in known_cards:
             deck.cards.remove(card)
-        if hand2:
-            for card in hand2:
-                deck.cards.remove(card)
-        # shuffle the deck and deal 2 cards for opponent if hand2 is not provided, then deal 5 community cards
         deck.shuffle()
         if hand2 is None:
             opponent_hand = deck.deal(2)
         else:
             opponent_hand = hand2
-        board = deck.deal(5)
-        # compare hand1 + board with opponent_hand + board
-        result = compare(hand1 + board, opponent_hand + board)
+        full_board = deck.deal(5 - len(board)) + board
+        # compare hand1 + full_board with opponent_hand + full_board
+        result = compare(hand1 + full_board, opponent_hand + full_board)
         # Count wins and ties
         if result > 0:
             wins += 1
