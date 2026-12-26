@@ -111,7 +111,7 @@ def train(rounds):
         #         and add what it returns to total
         for cards in deals:
             total += cfr(info_sets, cards, "", 1, 1)
-    # TODO 2: average = total divided by the number of hands played
+    # average = total divided by the number of hands played
     average = total / (rounds * len(deals))
     return info_sets, average
 
