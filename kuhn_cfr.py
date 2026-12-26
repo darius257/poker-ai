@@ -1,4 +1,5 @@
 import numpy as np
+from itertools import permutations
 
 CARD_NAMES = "JQK"   # 0 = J, 1 = Q, 2 = K
 ACTIONS = "pb"       # p = check or fold, b = bet or call
@@ -100,3 +101,24 @@ def cfr(info_sets, cards, history, reach1, reach2):
     info_sets[name].regret_sum += regrets * opponent_reach
     info_sets[name].strategy_sum += strategy * own_reach
     return node_value
+
+def train(rounds):
+    info_sets = {}
+    deals = list(permutations([0, 1, 2], 2))   # all 6 possible deals
+    total = 0
+    for _ in range(rounds):
+        # for each deal, call cfr from the start of the hand
+        #         and add what it returns to total
+        for cards in deals:
+            total += cfr(info_sets, cards, "", 1, 1)
+    # TODO 2: average = total divided by the number of hands played
+    average = total / (rounds * len(deals))
+    return info_sets, average
+
+
+if __name__ == "__main__":
+    info_sets, value = train(100000)
+    print("value to Player 1:", round(value, 4), " perfect play:", round(-1 / 18, 4))
+    for name in sorted(info_sets, key=lambda n: (len(n), n[1:], CARD_NAMES.index(n[0]))):
+        p, b = info_sets[name].get_average_strategy()
+        print(name.ljust(4), "check/fold", round(p, 3), "  bet/call", round(b, 3))
