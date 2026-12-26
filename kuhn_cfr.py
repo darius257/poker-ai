@@ -68,7 +68,7 @@ def cfr(info_sets, cards, history, reach1, reach2):
     values = np.zeros(2)
     for i in range(2):
         next_history = history + ACTIONS[i]
-        # TODO 3: values[i] = cfr(...) with next_history
+        # values[i] = cfr(...) with next_history
         #         multiply the reach of the player who is acting by strategy[i]
         if player == 0:
             values[i] = cfr(info_sets, cards, next_history, reach1 * strategy[i], reach2)
@@ -79,5 +79,24 @@ def cfr(info_sets, cards, history, reach1, reach2):
     # node_value = the average of values, weighted by strategy
     node_value = np.dot(values, strategy)
 
-    # 6. Regrets: tomorrow
+    # 6. Regret for each choice
+    # regrets = what each choice is worth - what this point is worth
+    regrets = values - node_value
+
+    # 7. Whose chance is whose?
+    if player == 0:
+        # own_reach = ...  and  opponent_reach = ...
+        own_reach = reach1
+        opponent_reach = reach2
+    else:
+        # the same for Player 2, and flip the sign of regrets
+        own_reach = reach2
+        opponent_reach = reach1
+        regrets *= -1
+
+    # 8. Add to the two totals
+    # regret_sum   += regrets  x whose reach?
+    # strategy_sum += strategy x whose reach?
+    info_sets[name].regret_sum += regrets * opponent_reach
+    info_sets[name].strategy_sum += strategy * own_reach
     return node_value
