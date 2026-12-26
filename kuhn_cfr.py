@@ -46,6 +46,38 @@ def payoff(cards, history):
 
 
 
-def cfr(cards, history, reach1, reach2):
-    # Tomorrow
-    pass
+def cfr(info_sets, cards, history, reach1, reach2):
+    # returns what this point is worth to Player 1
+
+    # 1. Is the hand over?
+    result = payoff(cards, history)
+    if result is not None:
+        return result
+
+    # 2. Whose turn is it? 0 = Player 1, 1 = Player 2
+    player = len(history) % 2
+
+
+    # 3. Find this situation, or create it the first time
+    name = CARD_NAMES[cards[player]] + history
+    if name not in info_sets:
+        info_sets[name] = InfoSet()
+    strategy = info_sets[name].get_strategy()
+
+    # 4. What is each choice worth?
+    values = np.zeros(2)
+    for i in range(2):
+        next_history = history + ACTIONS[i]
+        # TODO 3: values[i] = cfr(...) with next_history
+        #         multiply the reach of the player who is acting by strategy[i]
+        if player == 0:
+            values[i] = cfr(info_sets, cards, next_history, reach1 * strategy[i], reach2)
+        else:
+            values[i] = cfr(info_sets, cards, next_history, reach1 , reach2 * strategy[i])
+
+    # 5. What is this point worth?
+    # node_value = the average of values, weighted by strategy
+    node_value = np.dot(values, strategy)
+
+    # 6. Regrets: tomorrow
+    return node_value
