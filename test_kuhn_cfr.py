@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from kuhn_cfr import InfoSet, payoff
+from kuhn_cfr import InfoSet, payoff, train
 
 
 def test_strategy_from_regrets():
@@ -32,3 +32,28 @@ def test_payoffs():
     assert payoff([1, 2], "bp") == 1      # player 2 folds
     assert payoff([2, 1], "bb") == 2      # K beats Q
     assert payoff([1, 0], "pb") is None   # incomplete
+
+def test_kuhn_equilibrium():
+    info_sets, value = train(20000)
+
+    def bet(name):
+        # how often the average strategy picks b
+        return info_sets[name].get_average_strategy()[1]
+
+    alpha = bet("J")
+
+    assert value == pytest.approx(-1 / 18, abs=0.005)
+    assert bet("K") == pytest.approx(3 * alpha, abs=0.03)
+    # alpha is between 0 and 1/3
+    assert 0 <= alpha <= 1 / 3 + 0.01
+    # Qpb is alpha + 1/3
+    assert bet("Qpb") == pytest.approx(alpha + 1/3, abs=0.03)
+    # Jp and Qb are both 1/3
+    assert bet("Jp") == pytest.approx(1 / 3, abs=0.03)
+    assert bet("Qb") == pytest.approx(1 / 3, abs=0.03)
+    # Q, Qp, Jb and Jpb are all 0
+    for x in ["Q", "Qp", "Jb", "Jpb"]:
+        assert bet(x) == pytest.approx(0, abs=0.01)
+    # Kp, Kb and Kpb are all 1
+    for y in ["Kp", "Kb", "Kpb"]:
+        assert bet(y) == pytest.approx(1, abs=0.01)
