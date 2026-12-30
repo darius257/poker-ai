@@ -148,3 +148,11 @@ def train(rounds):
     # average = total divided by the number of hands played
     average = total / (rounds * len(deals))
     return info_sets, average
+
+
+if __name__ == "__main__":
+    info_sets, value = train(1000)
+    print("situations:", len(info_sets), "  value to Player 1:", round(value, 4))
+    for name in ["J ", "Q ", "K ", "J c", "Q c", "K c"]:
+        check, bet = info_sets[name].get_average_strategy()
+        print(name.ljust(4), "check", round(check, 3), "  bet", round(bet, 3))
