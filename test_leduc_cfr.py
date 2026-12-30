@@ -1,4 +1,4 @@
-from leduc_cfr import chips_in, current_round, legal_actions, payoff, round_over
+from leduc_cfr import cfr, chips_in, current_round, legal_actions, payoff, round_over, train
 
 
 def test_current_round():
@@ -44,3 +44,14 @@ def test_payoff():
     assert payoff((1, 1, 2), "bc/bbc") == 0
     assert payoff((2, 1, 1), "cc/b") is None
     assert payoff((2, 1, 1), "cc") is None     # only round 1 is over
+
+
+def test_cfr_first_call():
+    assert abs(cfr({}, (1, 2, 0), "", 1, 1) - -2.34375) < 1e-9
+    assert abs(cfr({}, (0, 2, 0), "", 1, 1) - 2.1875) < 1e-9
+
+
+def test_leduc_training():
+    info_sets, value = train(1000)
+    assert len(info_sets) == 288
+    assert -0.11 < value < -0.08
