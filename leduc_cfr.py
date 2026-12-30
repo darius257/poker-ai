@@ -1,4 +1,5 @@
 import numpy as np
+from kuhn_cfr import InfoSet
 
 CARD_NAMES = "JQK"      # 0 = J, 1 = Q, 2 = K
 BET_SIZES = [2, 4]      # round 1, round 2
@@ -46,3 +47,26 @@ def chips_in(history):
         elif (move == 'f'):
             return paid
     return paid
+
+
+def payoff(cards, history):
+    # cards = (Player 1's card, Player 2's card, shared card)
+    letters = current_round(history)
+    paid = chips_in(history)
+    # someone folded. Who was it? They lose what they put in
+    if (letters.endswith("f")):
+        folder = (len(letters) - 1) % 2
+        return -paid[folder] if folder == 0 else paid[folder]
+    # round 2 is over. A pair, same card,  then the higher card
+    elif (('/' in history) and (round_over(letters))):
+        if (cards[0] == cards[2]):
+            return paid[1]
+        elif (cards[1] == cards[2]):
+            return -paid[0]
+        elif (cards[0] == cards[1]):
+            return 0
+        elif (cards[0] > cards[1]):
+            return paid[1]
+        return -paid[0]
+    # otherwise the hand isn't over
+    return None

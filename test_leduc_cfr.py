@@ -1,4 +1,4 @@
-from leduc_cfr import chips_in, current_round, legal_actions, round_over
+from leduc_cfr import chips_in, current_round, legal_actions, payoff, round_over
 
 
 def test_current_round():
@@ -29,3 +29,18 @@ def test_chips_in():
     assert chips_in("bbc/cbbf") == [13, 9]
     assert chips_in("bf") == [3, 1]
     assert chips_in("bc/b") == [7, 3]
+
+
+def test_payoff_fold():
+    assert payoff((1, 0, 2), "cbf") == -1
+    assert payoff((2, 0, 1), "bc/bf") == 3
+
+
+def test_payoff():
+    assert payoff((2, 1, 1), "cc/bc") == -5    # K against Q, shared card Q
+    assert payoff((0, 2, 0), "bbc/cc") == 5
+    assert payoff((1, 0, 2), "cbf") == -1
+    assert payoff((2, 0, 1), "bc/bf") == 3
+    assert payoff((1, 1, 2), "bc/bbc") == 0
+    assert payoff((2, 1, 1), "cc/b") is None
+    assert payoff((2, 1, 1), "cc") is None     # only round 1 is over
