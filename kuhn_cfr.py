@@ -6,16 +6,16 @@ ACTIONS = "pb"       # p = check or fold, b = bet or call
 
 
 class InfoSet:
-    def __init__(self):
-        self.regret_sum = np.zeros(2)     # one for p, one for b
-        self.strategy_sum = np.zeros(2)
+    def __init__(self, n_actions=2):
+        self.regret_sum = np.zeros(n_actions)     # one for p, one for b
+        self.strategy_sum = np.zeros(n_actions)
 
     def get_strategy(self):
         # same as get_strategy in rps.py, but with 2 choices
         positive_regret = np.maximum(self.regret_sum, 0)
         total_positive = np.sum(positive_regret)
         if total_positive == 0:
-            return np.array([0.5, 0.5])
+            return np.ones(len(self.regret_sum)) / len(self.regret_sum)
         return positive_regret / total_positive
 
     def get_average_strategy(self):
@@ -23,7 +23,7 @@ class InfoSet:
         #         if the total is 0, return 50/50
         total = np.sum(self.strategy_sum)
         if total == 0:
-            return np.array([0.5, 0.5])
+            return np.ones(len(self.regret_sum)) / len(self.regret_sum)
         return self.strategy_sum / total
 
 
