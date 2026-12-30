@@ -81,15 +81,15 @@ def cfr(info_sets, cards, history, reach1, reach2):
 
     letters = current_round(history)
 
-    # TODO 8 (new): if round 1 just ended, return cfr(...) with "/" added.
+    # if round 1 just ended, return cfr(...) with "/" added.
     #               Nobody made a choice, so both reaches stay the same
     if (round_over(letters)):
         return cfr(info_sets, cards, history + '/', reach1, reach2)
 
-    # TODO 9 (changed): whose turn is it? Use letters, not history
+    # whose turn is it?
     turn = len(letters) % 2
 
-    # TODO 10 (changed): the situation's name
+    # the situation's name
     #   round 1: own card, space, history              "K cb"
     #   round 2: own card, shared card, space, history "KQ cc/b"
     if ('/' in history):
@@ -103,8 +103,7 @@ def cfr(info_sets, cards, history, reach1, reach2):
     strategy = info_sets[name].get_strategy()
 
 
-    # TODO 11 (changed): actions = legal_actions(letters)
-    #   use len(actions) for the InfoSet size, np.zeros and the loop
+    
     
     values = np.zeros(len(actions))
     for i in range(len(actions)):
@@ -114,7 +113,7 @@ def cfr(info_sets, cards, history, reach1, reach2):
         else:
             values[i] = cfr(info_sets, cards, next_history, reach1 , reach2 * strategy[i])
 
-    # TODO 12: the rest is the same as Kuhn
+    
     node_value = np.dot(values, strategy)
 
     
@@ -130,22 +129,19 @@ def cfr(info_sets, cards, history, reach1, reach2):
         opponent_reach = reach1
         regrets *= -1
 
-
+    # regret uses the opponent's reach, strategy uses the player's own
     info_sets[name].regret_sum += regrets * opponent_reach
     info_sets[name].strategy_sum += strategy * own_reach
     return node_value
 
 def train(rounds):
     info_sets = {}
+    # each deal appears a multiple of 4 times (identical cards), so keep every 4th
     deals = sorted(permutations([0, 0, 1, 1, 2, 2], 3))[::4]
-    # TODO 13: the rest is the same as Kuhn
     total = 0
     for _ in range(rounds):
-        # for each deal, call cfr from the start of the hand
-        #         and add what it returns to total
         for cards in deals:
             total += cfr(info_sets, cards, "", 1, 1)
-    # average = total divided by the number of hands played
     average = total / (rounds * len(deals))
     return info_sets, average
 

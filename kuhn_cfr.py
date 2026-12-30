@@ -7,11 +7,11 @@ ACTIONS = "pb"       # p = check or fold, b = bet or call
 
 class InfoSet:
     def __init__(self, n_actions=2):
-        self.regret_sum = np.zeros(n_actions)     # one for p, one for b
+        self.regret_sum = np.zeros(n_actions)     
         self.strategy_sum = np.zeros(n_actions)
 
     def get_strategy(self):
-        # same as get_strategy in rps.py, but with 2 choices
+        # same as get_strategy in rps.py, but with n_actions choices
         positive_regret = np.maximum(self.regret_sum, 0)
         total_positive = np.sum(positive_regret)
         if total_positive == 0:
@@ -20,7 +20,7 @@ class InfoSet:
 
     def get_average_strategy(self):
         # strategy_sum divided by its total
-        #         if the total is 0, return 50/50
+        #         if the total is 0, return an equal split
         total = np.sum(self.strategy_sum)
         if total == 0:
             return np.ones(len(self.regret_sum)) / len(self.regret_sum)
@@ -69,8 +69,7 @@ def cfr(info_sets, cards, history, reach1, reach2):
     values = np.zeros(2)
     for i in range(2):
         next_history = history + ACTIONS[i]
-        # values[i] = cfr(...) with next_history
-        #         multiply the reach of the player who is acting by strategy[i]
+        # only the acting player's reach is multiplied by strategy[i]
         if player == 0:
             values[i] = cfr(info_sets, cards, next_history, reach1 * strategy[i], reach2)
         else:
@@ -81,23 +80,21 @@ def cfr(info_sets, cards, history, reach1, reach2):
     node_value = np.dot(values, strategy)
 
     # 6. Regret for each choice
-    # regrets = what each choice is worth - what this point is worth
+    # positive means this choice beats the current strategy
     regrets = values - node_value
 
     # 7. Whose chance is whose?
     if player == 0:
-        # own_reach = ...  and  opponent_reach = ...
         own_reach = reach1
         opponent_reach = reach2
     else:
-        # the same for Player 2, and flip the sign of regrets
+        # values are from Player 1's side, so flip the sign for Player 2
         own_reach = reach2
         opponent_reach = reach1
         regrets *= -1
 
     # 8. Add to the two totals
-    # regret_sum   += regrets  x whose reach?
-    # strategy_sum += strategy x whose reach?
+    # regret uses the opponent's reach, strategy uses the player's own
     info_sets[name].regret_sum += regrets * opponent_reach
     info_sets[name].strategy_sum += strategy * own_reach
     return node_value
@@ -107,8 +104,7 @@ def train(rounds):
     deals = list(permutations([0, 1, 2], 2))   # all 6 possible deals
     total = 0
     for _ in range(rounds):
-        # for each deal, call cfr from the start of the hand
-        #         and add what it returns to total
+        # play every possible deal once per round
         for cards in deals:
             total += cfr(info_sets, cards, "", 1, 1)
     # average = total divided by the number of hands played
