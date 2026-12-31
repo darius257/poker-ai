@@ -31,11 +31,11 @@ The value is how many chips Player 1 wins per hand on average. It is negative be
 
 ## How it works
 
-Regret is how much better another move would have done than the one I made. Say I play rock and my opponent plays paper, so I lose 1. Paper would have tied (regret 1) and scissors would have won (regret 2), so next round I play paper 1/3 of the time and scissors 2/3 of the time. This is called regret matching: the more I regret not playing a move, the more often I play it.
+Regret is how much better another move would have done than the one I made. If I play rock and lose to paper, my regrets are 0 for rock, 1 for paper and 2 for scissors. Next round I play each move in proportion to its regret: rock 0, paper 1/3 and scissors 2/3. The regrets add up over every round.
 
-The strategy at any one moment isn't the answer, because it keeps swinging as the opponent adapts. When my rock paper scissors run ended, Player 1's current strategy was 70% rock, 30% paper and 0% scissors, which is easy to beat. The swings cancel out over time, though, so its *average* strategy was within 0.003 of the perfect 1/3 each.
+I don't use the last strategy, because it swings every time the opponent changes. My rock paper scissors run ended on 70% rock, 30% paper and 0% scissors, which is easy to beat. The average over all rounds cancels out the swings, and it came within 0.003 of 1/3 each.
 
-Counterfactual regret minimisation (CFR) does the same thing for poker. It keeps separate regrets for every situation a player can be in, which means their own card, any shared card and the betting so far, but not the opponent's card. Each regret is weighted by how likely the deal and the opponent's play were to lead there. Kuhn poker has 12 of these situations and Leduc has 288.
+Rock paper scissors only has one situation, so it needs one set of regrets. Poker has many, so counterfactual regret minimisation (CFR) keeps a separate set for each one: my card, any shared card and the betting so far. If I have a Queen and face a bet, I can't tell whether my opponent has a Jack or a King, so both cases share the same regrets. Each regret is also weighted by how likely the deal and the opponent's play were to lead there. Kuhn poker has 12 of these situations and Leduc has 288.
 
 ## How to run it
 
